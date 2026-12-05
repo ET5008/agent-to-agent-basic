@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import random
 from pathlib import Path
 
@@ -125,6 +126,8 @@ async def _llm_order(profile: Profile, persona: Persona, menu: dict, rng: random
     from kit import llm as kit_llm
 
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    if not any(os.environ.get(k) for k in kit_llm.LLM_KEYS):
+        raise RuntimeError("llm mode needs one of " + ", ".join(kit_llm.LLM_KEYS) + " in .env")
     s = _Session(profile, persona)
     accept = hidden_rule.accepts_upsell(persona, profile.upsell_level, rng)  # decided up front: ground truth
     cafe, customer = LLMCafe(profile, menu), LLMCustomer(persona, accept)
